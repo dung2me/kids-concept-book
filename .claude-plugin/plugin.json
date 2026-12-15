@@ -1,0 +1,8 @@
+{
+  "name": "kids-concept-book",
+  "description": "Make interactive picture-books for young children (3D scene + quiz + name card, one HTML file each) with an AI coding agent.",
+  "version": "1.0.0",
+  "author": { "name": "dung2me" },
+  "homepage": "https://github.com/dung2me/kids-concept-book",
+  "license": "MIT"
+}

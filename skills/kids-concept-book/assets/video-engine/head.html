@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#23324a;--sub:#5b6b82;--bg:{{BG}};--card:#fff;--accent:{{ACCENT}};--accent2:{{ACCENT2}};--ok:#22a861;--okbg:#e8f8ef;--no:#e5484d;--nobg:#fdecec;--line:#dbe3ee;--lv:{{LVC}}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Jua',system-ui,'Malgun Gothic',sans-serif}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px}
+h1{margin:0;font-size:24px;font-weight:400}
+.lv{background:var(--lv);color:#fff;padding:4px 12px;border-radius:999px;font-size:15px}
+.booklink{font-size:15px;color:var(--accent);text-decoration:none;background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 #0001}
+#stars{margin-left:auto;font-size:20px}
+#dots{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+#dots button{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);background:#fff;font:inherit;font-size:16px;color:var(--ink);cursor:pointer}
+#dots button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+main{display:grid;gap:16px;padding:0 16px 16px}
+@media(min-width:900px){
+  main{grid-template-columns:1.35fr 1fr;height:calc(100vh - 120px);min-height:580px}
+  #stage{min-height:0!important}
+}
+#stage{position:relative;min-height:55vh;border-radius:28px;overflow:hidden;background:{{STAGEBG}}}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.tools{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.tools button,.tbtn{font:inherit;font-size:16px;padding:8px 14px;border-radius:999px;border:0;background:#fffe;color:var(--ink);box-shadow:0 2px 0 #0002;cursor:pointer}
+.tbtn[aria-pressed=true]{background:var(--accent);color:#fff}
+/* 돋보기(확대) 칩 */
+#spots{position:absolute;top:10px;left:10px;right:110px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#spots button{pointer-events:auto;font:inherit;font-size:16px;padding:7px 12px;border-radius:999px;border:3px solid #fff;background:#fff8d6;color:#7a4a00;box-shadow:0 2px 0 #0002;cursor:pointer}
+#spots button.on{background:#f59e0b;color:#fff;border-color:#fde68a}
+#spots button.all{background:#fff;color:var(--ink)}
+/* 영상 조작 막대 */
+#player{position:absolute;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:6px;background:#ffffffe8;border-radius:999px;padding:5px 8px;box-shadow:0 3px 10px #0002}
+#player button{font:inherit;font-size:16px;min-width:44px;height:40px;padding:0 10px;border-radius:999px;border:0;background:#f1f5f9;color:var(--ink);cursor:pointer;white-space:nowrap}
+#player button.main{background:var(--accent);color:#fff;min-width:52px}
+#player button[aria-pressed=true]{background:#fde68a}
+#seek{flex:1;min-width:40px;accent-color:var(--accent);height:28px}
+#ptime{font-size:14px;color:var(--sub);min-width:34px;text-align:right}
+.hint{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);background:#fffd;padding:6px 14px;border-radius:999px;font-size:15px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.card{background:var(--card);border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 0 #0000000f;overflow:auto}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:#ede9fe;color:#5b21b6;padding:5px 14px;border-radius:999px;font-size:16px}
+h2{margin:0;font-size:30px;font-weight:400}
+.story{margin:0;font-size:20px;line-height:1.5;color:var(--sub)}
+.steps{display:flex;gap:8px;font-size:15px;flex-wrap:wrap}
+.steps span{padding:3px 12px;border-radius:999px;background:#f1f5f9;color:#94a3b8}
+.steps span.on{background:var(--accent);color:#fff}
+.steps span.done{background:var(--okbg);color:var(--ok)}
+.q{margin:0;font-size:25px;line-height:1.4}
+#choices,#pchoices{display:grid;gap:10px}
+:is(#choices,#pchoices) button{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;border-radius:20px;border:3px solid var(--line);background:#fff;font:inherit;font-size:23px;color:var(--ink);text-align:left;cursor:pointer;transition:transform .1s}
+:is(#choices,#pchoices) button:hover:not(:disabled){border-color:var(--accent);transform:translateY(-2px)}
+:is(#choices,#pchoices) button .emo{font-size:30px;width:40px;text-align:center}
+:is(#choices,#pchoices) button.right{border-color:var(--ok);background:var(--okbg)}
+:is(#choices,#pchoices) button.wrong{border-color:var(--no);background:var(--nobg);opacity:.65;animation:shake .4s}
+:is(#choices,#pchoices) button:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+#tip,#ptip{margin:0;font-size:20px;color:#b4500a;min-height:1em}
+.ask{margin:0;font-size:22px;line-height:1.45;background:#eef2ff;color:#3730a3;border:3px solid #c7d2fe;border-radius:16px;padding:8px 14px}
+#pred{display:flex;flex-direction:column;gap:10px;background:#fffbeb;border:3px solid #fcd34d;border-radius:20px;padding:12px 14px}
+#pred[hidden]{display:none}
+:is(#choices,#pchoices) button.pick{border-color:#a78bfa;background:#f5f3ff}
+#replay{display:flex;gap:8px;flex-wrap:wrap}
+#replay:empty{display:none}
+#feedback .line{font-size:24px;line-height:1.45;background:#fff;border-radius:14px;padding:8px 12px;border:3px dashed #86efac}
+#adult .ad-log{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:6px 10px;color:#713f12}
+#feedback{background:var(--okbg);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+#feedback[hidden]{display:none}
+#feedback .yay{font-size:26px;color:var(--ok)}
+#feedback .big{font-size:24px;line-height:1.45}
+.pbtn{font:inherit;font-size:22px;padding:12px 20px;border-radius:18px;border:0;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 4px 0 #0003}
+.sbtn{font:inherit;font-size:20px;padding:11px 16px;border-radius:18px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.sbtn:disabled{opacity:.4;cursor:default}
+.mode{display:none;flex-direction:column;gap:12px}
+.mode.on{display:flex}
+.ldots{display:flex;gap:8px;align-items:center}
+.ldots span{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.ldots span.on{background:var(--accent)}
+.ldots span.done{background:var(--ok)}
+.ldots span.q{border-radius:4px;width:22px}
+.ldots em{font-style:normal;font-size:15px;color:var(--sub);margin-left:6px}
+#wtext{margin:0;font-size:31px;line-height:1.4;min-height:2.8em}
+.look{margin:0;font-size:18px;color:#7a4a00;background:#fff8d6;border-radius:14px;padding:8px 14px}
+#ntext{margin:0;font-size:34px;line-height:1.4}
+#ntext .term{display:inline-block;background:#fef3c7;color:#92400e;border:3px solid #f59e0b;border-radius:16px;padding:2px 16px;font-size:40px}
+#ntext .formal{display:block;margin-top:6px;font-size:18px;color:var(--sub)}
+#nsub{margin:0;font-size:21px;color:var(--sub);line-height:1.5}
+#nsub .habit{display:block;margin-top:10px;background:#ecfdf5;color:#065f46;border:2px solid #a7f3d0;border-radius:14px;padding:8px 14px;font-size:20px}
+#adult{margin:0;font-size:14px;color:var(--sub);font-family:system-ui,'Malgun Gothic',sans-serif;line-height:1.55;display:flex;flex-direction:column;gap:6px}
+#adult .ad-h{color:var(--ink);font-weight:600}
+#adult ul{margin:2px 0 0;padding-left:18px}
+#adult li{margin:2px 0}
+#adult .ad-life{background:#f1f5f9;border-radius:10px;padding:6px 10px}
+#adult details{border-top:1px dashed var(--line);padding-top:4px}
+#adult summary{cursor:pointer;color:var(--accent);font-weight:600}
+#adult .ad-map,#adult .ad-more{margin-top:4px}
+nav{display:flex;justify-content:space-between;gap:10px;margin-top:auto}
+nav button{font:inherit;font-size:21px;padding:12px 22px;border-radius:18px;border:3px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+nav button.go{border-color:var(--accent);background:var(--accent);color:#fff}
+button:focus-visible{outline:4px solid #2b7fff;outline-offset:2px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-size:17px;z-index:20}
+#toast[hidden]{display:none}
+
+@media(max-width:899px){
+  header{padding:8px 12px;gap:8px}
+  h1{font-size:20px}
+  .lv{font-size:13px}
+  #stars{font-size:17px}
+  #dots{gap:4px}
+  #dots button{width:30px;height:30px;font-size:13px;border-width:2px}
+  main{padding:0 10px 12px;gap:10px}
+  #stage{position:sticky;top:0;z-index:5;height:46vh;height:46svh;min-height:280px;border-radius:20px;box-shadow:0 6px 12px #23324a22}
+  .tools{top:6px;right:6px}
+  .tools button{font-size:13px;padding:6px 10px}
+  #spots{top:6px;left:6px;right:84px;gap:4px}
+  #spots button{font-size:13px;padding:4px 9px;border-width:2px}
+  #player{left:6px;right:6px;bottom:6px;gap:4px;padding:4px 6px}
+  #player button{font-size:13px;min-width:36px;height:34px;padding:0 7px}
+  #player button.main{min-width:42px}
+  #ptime{display:none}
+  .hint{font-size:12px;padding:5px 10px;bottom:48px}
+  .card{padding:16px;border-radius:20px;gap:10px}
+  h2{font-size:23px}
+  .story{font-size:17px}
+  .q{font-size:21px}
+  :is(#choices,#pchoices) button{min-height:52px;font-size:19px;padding:10px 12px;border-radius:16px}
+  :is(#choices,#pchoices) button .emo{font-size:24px;width:32px}
+  #tip,#ptip{font-size:17px}
+  .ask{font-size:18px}
+  #feedback .line{font-size:19px}
+  #feedback .yay{font-size:22px}
+  #feedback .big{font-size:20px}
+  .pbtn{font-size:19px;padding:10px 16px}
+  .sbtn{font-size:17px;padding:9px 12px}
+  #wtext{font-size:23px;min-height:2.6em}
+  .look{font-size:15px}
+  #ntext{font-size:25px}
+  #ntext .term{font-size:29px;padding:2px 12px}
+  #nsub{font-size:18px}
+  nav button{font-size:18px;padding:10px 16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>{{H1}}</h1>
+  <span class="lv">{{LV}}</span>
+  <a class="booklink" href="./">📚 책 고르기</a>
+  <span id="stars" aria-live="polite">⭐ 0</span>
+  <div id="dots" role="tablist" aria-label="이야기"></div>
+</header>
+<main>
+  <section id="stage" aria-label="움직이는 3D 화면">
+    <div id="spots" aria-label="돋보기"></div>
+    <div class="tools"><button id="homeBtn">🎯 제자리</button></div>
+    <div class="hint" id="hint">🔍 돋보기를 누르면 크게 · 끌면 돌아가요</div>
+    <div id="player" aria-label="영상 조작">
+      <button id="playBtn" class="main" aria-label="멈춤">⏸</button>
+      <button id="restartBtn" aria-label="처음부터">⏮</button>
+      <button id="speedBtn" aria-label="빠르기">🐇 보통</button>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="장면 위치">
+      <span id="ptime">0초</span>
+    </div>
+  </section>
+  <section class="card">
+    <div class="row">
+      <span class="badge" id="badge"></span>
+      <button class="tbtn" id="voiceBtn" aria-pressed="false">🔊 읽어 주기</button>
+    </div>
+    <h2 id="title"></h2>
+    <!-- ① 보기 -->
+    <div id="watch" class="mode">
+      <div class="ldots" id="wdots"></div>
+      <p class="story" id="story"></p>
+      <p class="ask" id="ask" hidden></p>
+      <p id="wtext"></p>
+      <p class="look" id="look"></p>
+      <div id="pred" hidden>
+        <div class="steps"><span class="on">① 어떻게 될까?</span><em id="pnote" style="font-style:normal;color:var(--sub)"></em></div>
+        <p class="q" id="pq"></p>
+        <div id="pchoices"></div>
+        <p id="ptip" aria-live="polite"></p>
+      </div>
+      <div class="row"><button class="sbtn" id="wprevBtn">◀ 앞 장면</button><button class="pbtn" id="wnextBtn">다음 장면 ▶</button></div>
+    </div>
+    <!-- ② 문제 -->
+    <div id="quiz" class="mode">
+      <div class="steps"><span id="st0" hidden>① 어떻게 될까?</span><span id="st1">① 무엇을 봤나요?</span><span id="st2">② 왜 그럴까?</span></div>
+      <p class="q" id="q"></p>
+      <div id="choices"></div>
+      <p id="tip" aria-live="polite"></p>
+      <div id="replay"></div>
+      <div id="feedback" hidden aria-live="polite">
+        <div class="yay" id="yay">🎉 딩동댕! 둘 다 맞았어요</div>
+        <p class="big" id="kid"></p>
+        <div><button class="pbtn" id="nameBtn">🏷️ 이름 알아보기</button></div>
+      </div>
+      <div class="row"><button class="sbtn" id="rewatchBtn">🎬 영상 다시 보기</button></div>
+    </div>
+    <!-- ③ 이름표 -->
+    <div id="name" class="mode">
+      <p id="ntext"></p>
+      <p id="nsub"></p>
+      <div id="adult"></div>
+      <div class="row"><button class="sbtn" id="againBtn">🎬 처음부터 다시 보기</button><button class="pbtn" id="nnextBtn">다음 이야기 ▶</button></div>
+    </div>
+    <nav>
+      <button id="prevBtn">◀ 이전</button>
+      <button id="nextBtn">다음 ▶</button>
+    </nav>
+  </section>
+</main>
+<div id="toast" hidden></div>

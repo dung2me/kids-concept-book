@@ -1,0 +1,14 @@
+{
+  "name": "dung2me-kids",
+  "description": "Agent skills for making learning tools for young children.",
+  "owner": {
+    "name": "dung2me"
+  },
+  "plugins": [
+    {
+      "name": "kids-concept-book",
+      "source": "./",
+      "description": "Make interactive picture-books for young children (3D scene + quiz + name card, one HTML file each)."
+    }
+  ]
+}
